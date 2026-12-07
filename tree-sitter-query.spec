@@ -5,44 +5,54 @@
 %define     libname %mklibname tree-sitter-query 
 %define     devname %mklibname tree-sitter-query 
 
-Name:       %{libname} 
-Version:    0.4.0 
+Name:       tree-sitter-query 
+Version:    0.8.0 
 Release:    1
 SOURCE0:    https://github.com/tree-sitter-grammars/tree-sitter-query/archive/v%{version}.tar.gz
 Summary:    Tree-sitter QUERY parser library   
 URL:        https://github.com/tree-sitter-grammars/tree-sitter-query
 License:    Apache_2.0 
 Group:      System/Libraries/C_C++
+BuildRequires: make
+BuildRequires: tree-sitter_cli >= 0.26.6
 
 Provides:   %{libname} = %{EVRD}
 
 %description
-Tree-sitter QUERY parser library
+Tree-sitter QUERY parser and query files
 
 # ───────────────────────────────────────────────────────────────────────────── #
-%package    static 
 
+%package -n %{libname}
+Summary:    Tree-sitter QUERY parser library
+Group:      System/Libraries/C_C++
+Requires:   %{name} = %{EVRD}
+
+%description -n %{libname}
+Tree-sitter QUERY parser library.
+
+# ───────────────────────────────────────────────────────────────────────────── #
+
+%package -n %{libname}-static
 Summary:    Tree-sitter QUERY parser static library 
 
-%description static
+%description -n %{libname}-static
 Tree-sitter QUERY parser static library
 
 # ───────────────────────────────────────────────────────────────────────────── #
 
-%package    devel
+%package -n %{libname}-devel
 Summary:    Development files for %{name}
 Requires:   %{libname} = %{EVRD}
 
-%description devel
-Development files (Headers etc.) for %{name}
+%description -n %{libname}-devel
+Development files for the Tree-sitter QUERY parser.
 
 # ───────────────────────────────────────────────────────────────────────────── #
 
 %prep
-%setup -c
-
-mv tree-sitter-%{tslanguage}-%{version}/* .
-
+%autosetup -p1
+tree-sitter generate src/grammar.json
 
 # ───────────────────────────────────────────────────────────────────────────── #
 
@@ -83,23 +93,24 @@ done
 # ───────────────────────────────────────────────────────────────────────────── #
 
 %files 
-%{_libdir}/*.so.*
-%{_libdir}/tree_sitter/*.so
 %license  LICENSE*
 %doc README*
+%{_datadir}/tree-sitter/queries/%{tslanguage}/
 
 # ───────────────────────────────────────────────────────────────────────────── #
 
-%files devel
-%{_includedir}/*
-%{_libdir}/*.so
-%{_libdir}/pkgconfig/*
-%license  LICENSE*
-%doc    README*
+%files -n %{libname}
+%{_libdir}/*.so.*
+%{_libdir}/tree_sitter/*.so
 
 # ───────────────────────────────────────────────────────────────────────────── #
 
-%files static
-%{_libdir}/libtree-sitter-query*.a
+%files -n %{libname}-devel
+%{_includedir}/tree_sitter/tree-sitter-query.h
+%{_libdir}/libtree-sitter-query.so
+%{_libdir}/pkgconfig/tree-sitter-query.pc
 
+# ───────────────────────────────────────────────────────────────────────────── #
 
+%files -n %{libname}-static
+%{_libdir}/libtree-sitter-query.a
